@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sweep - Sweep the Floor & Clean the Markets</title>
+    <title>Sweep</title>
+    <link rel="icon" href="images/favicon.png" type="image/png">
+
     <style>
         * {
             margin: 0;
@@ -353,6 +355,30 @@
                 cursor: -webkit-image-set(url('images/cursor.png') 1x) 32 32, auto;
             }
         }
+
+        /* Copy notification */
+        .copy-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        .copy-notification.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
     </style>
 </head>
 <body>
@@ -364,16 +390,20 @@
         
         <!-- Navigation Buttons - Now positioned below subtitle -->
         <div class="nav-buttons-container">
-            <div class="nav-button pump" onclick="window.open('https://example1.com', '_blank')"></div>
-            <div class="nav-button x" onclick="window.open('https://example2.com', '_blank')"></div>
-            <div class="nav-button dex" onclick="window.open('https://example3.com', '_blank')"></div>
-            <div class="nav-button copy" onclick="window.open('https://example4.com', '_blank')"></div>
-        </div>
+            <div class="nav-button pump" onclick="window.open('https://pump.fun/board', '_blank')"></div>
+            <div class="nav-button x" onclick="window.open('https://x.com/i/communities/1960720495566782694', '_blank')"></div>
+            <div class="nav-button dex" onclick="window.open('https://dexscreener.com', '_blank')"></div>
+            <div class="nav-button copy" onclick="copyToClipboard()"></div>
+        </div>  
     </div>
 
     <div class="clean-progress" id="progress">
         <span id="progress-text">0% Clean</span>
         <button class="reset-btn" onclick="resetDust()">Reset</button>
+    </div>
+
+    <div class="copy-notification" id="copyNotification">
+        Copied to clipboard!
     </div>
 
     <script>
@@ -386,6 +416,41 @@
         // Cursor offset for sweeping effect (bottom-right of cursor)
         const CURSOR_OFFSET_X = 32; // Offset to bottom-right of cursor
         const CURSOR_OFFSET_Y = 32; // Offset to bottom-right of cursor
+
+        // Copy function
+        function copyToClipboard() {
+            const textToCopy = "TBA";
+            
+            navigator.clipboard.writeText(textToCopy).then(function() {
+                showCopyNotification();
+            }).catch(function(err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = textToCopy;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopyNotification();
+                } catch (err) {
+                    console.error('Could not copy text: ', err);
+                }
+                document.body.removeChild(textArea);
+            });
+        }
+
+        // Show copy notification
+        function showCopyNotification() {
+            const notification = document.getElementById('copyNotification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
 
         // Generate dust particles using PNG images
         function generateDust() {
@@ -448,8 +513,13 @@
 
         // Create sparkle effects when fully clean
         function createSparkles() {
-            // Create more sparkles for better visibility
-            for (let i = 0; i < 50; i++) {
+            // Prevent creating sparkles if they already exist
+            if (document.querySelectorAll('.sparkle').length > 0) {
+                return;
+            }
+            
+            // Create a reasonable number of sparkles
+            for (let i = 0; i < 25; i++) {
                 setTimeout(() => {
                     const sparkle = document.createElement('div');
                     sparkle.className = 'sparkle';
@@ -462,23 +532,15 @@
                     sparkle.style.animationDelay = `${Math.random() * 2}s`;
                     
                     document.body.appendChild(sparkle);
-                    // Sparkles stay permanently until reset
-                }, i * 50);
-            }
-            
-            // Add a second wave of sparkles for continuous effect
-            setTimeout(() => {
-                for (let i = 0; i < 30; i++) {
+                    
+                    // Remove sparkles after animation completes to prevent accumulation
                     setTimeout(() => {
-                        const sparkle = document.createElement('div');
-                        sparkle.className = 'sparkle';
-                        sparkle.style.left = Math.random() * window.innerWidth + 'px';
-                        sparkle.style.top = Math.random() * window.innerHeight + 'px';
-                        sparkle.style.animationDelay = `${Math.random() * 2.5}s`;
-                        document.body.appendChild(sparkle);
-                    }, i * 100);
-                }
-            }, 2000);
+                        if (sparkle && sparkle.parentNode) {
+                            sparkle.remove();
+                        }
+                    }, 4000); // Remove after 4 seconds (2s animation + 2s buffer)
+                }, i * 100);
+            }
         }
 
         // Reset and generate new dust

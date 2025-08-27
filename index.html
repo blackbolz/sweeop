@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweep - Sweep the Floor & Clean the Markets</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(to bottom, #e0e0e0, #b0b0b0);
+            height: 100vh;
+            overflow: hidden;
+            cursor: url('images/cursor.png') 32 32, auto;
+            position: relative;
+            user-select: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 12rem;
+            font-weight: 900;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.5rem;
+            font-style: italic;
+            text-shadow: 
+                0 5px 10px rgba(0,0,0,0.3),
+                0 10px 20px rgba(0,0,0,0.2),
+                0 15px 30px rgba(0,0,0,0.1),
+                0 20px 40px rgba(0,0,0,0.05),
+                inset 0 -5px 10px rgba(0,0,0,0.2);
+            background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 50%, #d0d0d0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+            animation: subtle-float 4s ease-in-out infinite;
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.95);
+            text-transform: lowercase;
+            letter-spacing: 0.05em;
+            text-shadow: 
+                0 3px 6px rgba(0,0,0,0.3),
+                0 6px 12px rgba(0,0,0,0.15);
+            margin-top: -1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Navigation Buttons - Now positioned below subtitle */
+        .nav-buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            pointer-events: all;
+            margin-top: 2rem;
+        }
+
+        .nav-button {
+            width: 60px;
+            height: 60px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .nav-button:hover {
+            transform: scale(1.1);
+            opacity: 1;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3));
+        }
+
+        .nav-button:active {
+            transform: scale(0.95);
+        }
+
+        .nav-button.pump {
+            background-image: url('images/pump.png');
+        }
+
+        .nav-button.x {
+            background-image: url('images/x.png');
+        }
+
+        .nav-button.dex {
+            background-image: url('images/dex.png');
+        }
+
+        .nav-button.copy {
+            background-image: url('images/copy.png');
+        }
+
+        @keyframes subtle-float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Dust Particles using PNG images */
+        .dust-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.8;
+        }
+
+        .dust-particle.dust-1 {
+            background-image: url('images/dust1.png');
+        }
+
+        .dust-particle.dust-2 {
+            background-image: url('images/dust2.png');
+        }
+
+        .dust-particle.dust-3 {
+            background-image: url('images/dust3.png');
+        }
+
+        .dust-particle.dust-4 {
+            background-image: url('images/dust4.png');
+        }
+
+        .dust-particle.large {
+            width: 6px;
+            height: 6px;
+        }
+
+        .dust-particle.small {
+            width: 2.5px;
+            height: 2.5px;
+        }
+
+        .dust-particle.cleaning {
+            animation: sweep-away 0.6s ease-out forwards;
+        }
+
+        @keyframes sweep-away {
+            to {
+                transform: translateX(150px) translateY(-80px) rotate(360deg) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Sweep Trail Effect */
+        .sweep-trail {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fade-out 0.5s ease-out forwards;
+        }
+
+        @keyframes fade-out {
+            to {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Progress Indicator */
+        .clean-progress {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            z-index: 100;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .clean-progress.complete {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            animation: celebrate 0.5s ease;
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            transform: scale(1.05);
+        }
+
+        .reset-btn:active {
+            transform: scale(0.95);
+        }
+
+        .clean-progress.complete .reset-btn {
+            background: rgba(51,51,51,0.2);
+            color: #333;
+            border-color: rgba(51,51,51,0.3);
+        }
+
+        .clean-progress.complete .reset-btn:hover {
+            background: rgba(51,51,51,0.3);
+            border-color: rgba(51,51,51,0.5);
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+        }
+
+        /* Instructions */
+        .instructions {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            animation: float 3s ease-in-out infinite;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* Sparkle Effect */
+        .sparkle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-image: url('images/sparkle.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.8))
+                    drop-shadow(0 0 20px rgba(255,255,255,0.6))
+                    drop-shadow(0 0 30px rgba(255,215,0,0.4));
+            animation: sparkle-continuous 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle-continuous {
+            0%, 100% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                transform: scale(1.5) rotate(90deg);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1) rotate(180deg);
+                opacity: 0.8;
+            }
+            80% {
+                transform: scale(1.2) rotate(270deg);
+                opacity: 1;
+            }
+        }
+
+        .sparkle:nth-child(even) {
+            animation-delay: 0.5s;
+            width: 15px;
+            height: 15px;
+        }
+
+        .sparkle:nth-child(3n) {
+            animation-delay: 1s;
+            animation-duration: 2.5s;
+        }
+
+        .sparkle:nth-child(5n) {
+            animation-delay: 1.5s;
+            width: 25px;
+            height: 25px;
+            filter: drop-shadow(0 0 15px rgba(255,255,255,1))
+                    drop-shadow(0 0 30px rgba(255,255,255,0.8))
+                    drop-shadow(0 0 45px rgba(255,215,0,0.6));
+        }
+
+        /* Keep cursor visible when clicking/dragging */
+        body:active {
+            cursor: url('images/cursor.png') 32 32, auto;
+        }
+
+        /* Optional: Add custom cursor styles for better visibility */
+        @media screen and (-webkit-min-device-pixel-ratio: 2) {
+            body {
+                cursor: url('images/cursor.png') 32 32, auto;
+                cursor: -webkit-image-set(url('images/cursor.png') 1x) 32 32, auto;
+            }
+            body:active {
+                cursor: url('images/cursor.png') 32 32, auto;
+                cursor: -webkit-image-set(url('images/cursor.png') 1x) 32 32, auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="instructions">Click and drag to sweep the dust!</div>
+    
+    <div class="hero">
+        <h1>SWEEP</h1>
+        <div class="subtitle">sweep the floor & clean the markets</div>
+        
+        <!-- Navigation Buttons - Now positioned below subtitle -->
+        <div class="nav-buttons-container">
+            <div class="nav-button pump" onclick="window.open('https://example1.com', '_blank')"></div>
+            <div class="nav-button x" onclick="window.open('https://example2.com', '_blank')"></div>
+            <div class="nav-button dex" onclick="window.open('https://example3.com', '_blank')"></div>
+            <div class="nav-button copy" onclick="window.open('https://example4.com', '_blank')"></div>
+        </div>
+    </div>
+
+    <div class="clean-progress" id="progress">
+        <span id="progress-text">0% Clean</span>
+        <button class="reset-btn" onclick="resetDust()">Reset</button>
+    </div>
+
+    <script>
+        let isSweping = false;
+        let totalDust = 0;
+        let cleanedDust = 0;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Cursor offset for sweeping effect (bottom-right of cursor)
+        const CURSOR_OFFSET_X = 32; // Offset to bottom-right of cursor
+        const CURSOR_OFFSET_Y = 32; // Offset to bottom-right of cursor
+
+        // Generate dust particles using PNG images
+        function generateDust() {
+            const dustCount = 500; // 5 times more dust particles
+            for (let i = 0; i < dustCount; i++) {
+                setTimeout(() => {
+                    const dust = document.createElement('div');
+                    
+                    // Random dust type (1-4)
+                    const dustType = Math.floor(Math.random() * 4) + 1;
+                    dust.className = `dust-particle dust-${dustType}`;
+                    
+                    // Random sizes
+                    const rand = Math.random();
+                    if (rand > 0.7) dust.className += ' large';
+                    else if (rand < 0.3) dust.className += ' small';
+                    
+                    // Random position (avoid center where text is)
+                    let x, y;
+                    do {
+                        x = Math.random() * window.innerWidth;
+                        y = Math.random() * window.innerHeight;
+                    } while (
+                        x > window.innerWidth * 0.25 && 
+                        x < window.innerWidth * 0.75 && 
+                        y > window.innerHeight * 0.25 && 
+                        y < window.innerHeight * 0.65
+                    );
+                    
+                    dust.style.left = x + 'px';
+                    dust.style.top = y + 'px';
+                    
+                    // Random rotation for variety
+                    dust.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    
+                    // Vary opacity slightly
+                    dust.style.opacity = 0.5 + Math.random() * 0.5;
+                    
+                    document.body.appendChild(dust);
+                    totalDust++;
+                    updateProgress();
+                }, i * 6); // Faster generation for more particles
+            }
+        }
+
+        // Update progress
+        function updateProgress() {
+            const percent = totalDust > 0 ? Math.round((cleanedDust / totalDust) * 100) : 0;
+            const progressEl = document.getElementById('progress');
+            const progressText = document.getElementById('progress-text');
+            progressText.textContent = `${percent}% Clean`;
+            
+            if (percent === 100 && totalDust > 0) {
+                progressEl.classList.add('complete');
+                progressText.textContent = '✨ Perfectly Clean! ✨';
+                createSparkles();
+                // No longer auto-reset after 3 seconds
+            }
+        }
+
+        // Create sparkle effects when fully clean
+        function createSparkles() {
+            // Create more sparkles for better visibility
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    
+                    // Distribute sparkles across the entire screen
+                    sparkle.style.left = Math.random() * window.innerWidth + 'px';
+                    sparkle.style.top = Math.random() * window.innerHeight + 'px';
+                    
+                    // Add some variation in animation delay for each sparkle
+                    sparkle.style.animationDelay = `${Math.random() * 2}s`;
+                    
+                    document.body.appendChild(sparkle);
+                    // Sparkles stay permanently until reset
+                }, i * 50);
+            }
+            
+            // Add a second wave of sparkles for continuous effect
+            setTimeout(() => {
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => {
+                        const sparkle = document.createElement('div');
+                        sparkle.className = 'sparkle';
+                        sparkle.style.left = Math.random() * window.innerWidth + 'px';
+                        sparkle.style.top = Math.random() * window.innerHeight + 'px';
+                        sparkle.style.animationDelay = `${Math.random() * 2.5}s`;
+                        document.body.appendChild(sparkle);
+                    }, i * 100);
+                }
+            }, 2000);
+        }
+
+        // Reset and generate new dust
+        function resetDust() {
+            // Remove all dust particles
+            document.querySelectorAll('.dust-particle').forEach(d => d.remove());
+            // Remove all sparkles
+            document.querySelectorAll('.sparkle').forEach(s => s.remove());
+            cleanedDust = 0;
+            totalDust = 0;
+            document.getElementById('progress').classList.remove('complete');
+            generateDust();
+        }
+
+        // Clean nearby dust particles with offset for bottom-right of cursor
+        function cleanDust(x, y) {
+            const cleanRadius = 70;
+            // Apply offset to make sweeping happen at bottom-right of cursor
+            const sweepX = x + CURSOR_OFFSET_X;
+            const sweepY = y + CURSOR_OFFSET_Y;
+            
+            const particles = document.querySelectorAll('.dust-particle:not(.cleaning)');
+            
+            particles.forEach(particle => {
+                const rect = particle.getBoundingClientRect();
+                const particleX = rect.left + rect.width / 2;
+                const particleY = rect.top + rect.height / 2;
+                
+                const distance = Math.sqrt(Math.pow(sweepX - particleX, 2) + Math.pow(sweepY - particleY, 2));
+                
+                if (distance < cleanRadius) {
+                    particle.classList.add('cleaning');
+                    cleanedDust++;
+                    updateProgress();
+                    setTimeout(() => particle.remove(), 600);
+                }
+            });
+        }
+
+        // Create sweep trail effect with offset
+        function createTrail(x, y) {
+            const trail = document.createElement('div');
+            trail.className = 'sweep-trail';
+            // Apply offset to trail position as well
+            trail.style.left = (x + CURSOR_OFFSET_X - 40) + 'px';
+            trail.style.top = (y + CURSOR_OFFSET_Y - 40) + 'px';
+            document.body.appendChild(trail);
+            setTimeout(() => trail.remove(), 500);
+        }
+
+        // Mouse events
+        document.addEventListener('mousedown', (e) => {
+            isSweping = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            e.preventDefault(); // Prevent default to keep cursor visible
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isSweping) {
+                const distance = Math.sqrt(Math.pow(e.clientX - lastX, 2) + Math.pow(e.clientY - lastY, 2));
+                if (distance > 5) {
+                    cleanDust(e.clientX, e.clientY);
+                    createTrail(e.clientX, e.clientY);
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                }
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isSweping = false;
+        });
+
+        // Prevent context menu on right click to maintain cursor
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+
+        // Touch events for mobile
+        document.addEventListener('touchstart', (e) => {
+            isSweping = true;
+            const touch = e.touches[0];
+            lastX = touch.clientX;
+            lastY = touch.clientY;
+            e.preventDefault();
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (isSweping) {
+                const touch = e.touches[0];
+                const distance = Math.sqrt(Math.pow(touch.clientX - lastX, 2) + Math.pow(touch.clientY - lastY, 2));
+                if (distance > 5) {
+                    cleanDust(touch.clientX, touch.clientY);
+                    createTrail(touch.clientX, touch.clientY);
+                    lastX = touch.clientX;
+                    lastY = touch.clientY;
+                }
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('touchend', () => {
+            isSweping = false;
+        });
+
+        // Initialize
+        generateDust();
+    </script>
+</body>
+</html>
